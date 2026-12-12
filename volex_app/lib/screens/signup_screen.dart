@@ -9,7 +9,6 @@ import '../widgets/app_button.dart';
 import '../widgets/app_text_field.dart';
 import '../widgets/message_banner.dart';
 import '../widgets/role_selector.dart';
-import 'login_screen.dart';
 
 /// Wireframe 1.3 – create account.
 class SignupScreen extends StatefulWidget {
@@ -128,7 +127,7 @@ class _SignupScreenState extends State<SignupScreen> {
                   children: [
                     Checkbox(
                       value: _acceptedTerms,
-                      activeColor: VolexColors.navy,
+                      activeColor: VolexColors.brand,
                       onChanged: (v) => setState(() {
                         _acceptedTerms = v ?? false;
                         if (_acceptedTerms) _termsError = false;
@@ -171,11 +170,8 @@ class _SignupScreenState extends State<SignupScreen> {
                       style: TextStyle(fontSize: 13, color: VolexColors.mute),
                     ),
                     TextButton(
-                      onPressed: () => Navigator.of(context).pushReplacement(
-                        MaterialPageRoute<void>(
-                          builder: (_) => const LoginScreen(),
-                        ),
-                      ),
+                      // Sign up is always opened from the login page.
+                      onPressed: () => Navigator.of(context).pop(),
                       child: const Text('Log in'),
                     ),
                   ],

@@ -27,7 +27,7 @@ class AppButton extends StatelessWidget {
       case AppButtonStyle.outline:
         return OutlinedButton(
           onPressed: handler,
-          child: _content(VolexColors.navy),
+          child: _content(VolexColors.brand),
         );
       case AppButtonStyle.outlineLight:
         return OutlinedButton(
@@ -41,7 +41,7 @@ class AppButton extends StatelessWidget {
       case AppButtonStyle.accent:
         return FilledButton(
           onPressed: handler,
-          style: FilledButton.styleFrom(backgroundColor: VolexColors.orange),
+          style: FilledButton.styleFrom(backgroundColor: VolexColors.accent),
           child: _content(Colors.white),
         );
       case AppButtonStyle.primary:

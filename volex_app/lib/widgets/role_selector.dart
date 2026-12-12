@@ -80,10 +80,10 @@ class _Option extends StatelessWidget {
         duration: const Duration(milliseconds: 150),
         padding: const EdgeInsets.symmetric(vertical: 12),
         decoration: BoxDecoration(
-          color: selected ? VolexColors.navy : Colors.white,
+          color: selected ? VolexColors.brand : Colors.white,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: selected ? VolexColors.navy : VolexColors.line,
+            color: selected ? VolexColors.brand : VolexColors.line,
             width: 1.5,
           ),
         ),
@@ -93,7 +93,7 @@ class _Option extends StatelessWidget {
             Icon(
               icon,
               size: 18,
-              color: selected ? VolexColors.orange : VolexColors.mute,
+              color: selected ? VolexColors.accent : VolexColors.mute,
             ),
             const SizedBox(width: 8),
             Text(

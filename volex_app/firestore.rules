@@ -38,7 +38,17 @@ service cloud.firestore {
       allow create: if signedIn()
         && request.auth.uid == uid
         && request.resource.data.status == 'pending';
-      allow update: if isAdmin();
+      // Admin approves and maps vehicles; the driver may only go online/offline.
+      allow update: if isAdmin()
+        || (signedIn() && request.auth.uid == uid
+            && request.resource.data.diff(resource.data).affectedKeys()
+                 .hasOnly(['is_available']));
+    }
+
+    // Fleet: everyone signed in can read, only the admin can change it.
+    match /vehicles/{id} {
+      allow read: if signedIn();
+      allow write: if isAdmin();
     }
 
     match /shipments/{id} {
@@ -58,6 +68,13 @@ service cloud.firestore {
             // customer cancels their own shipment
             || (resource.data.customer_user_id == request.auth.uid
                 && request.resource.data.status == 'cancelled')
+            // customer pays (test mode) or reviews their own shipment
+            || (resource.data.customer_user_id == request.auth.uid
+                && request.resource.data.diff(resource.data).affectedKeys()
+                     .hasOnly(['payment_status', 'payment_method', 'paid_at',
+                               'amount_paid', 'transaction_id', 'updated_at',
+                               'rating', 'review_comment', 'review_tags',
+                               'reviewed_at']))
             // driver accepts an open job
             || (isDriver()
                 && resource.data.status == 'pending'

@@ -1,11 +1,11 @@
 {
-    "name": "volex_logistics",
-    "short_name": "volex_logistics",
+    "name": "Volex",
+    "short_name": "Volex",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#0B0C0F",
+    "theme_color": "#0B0C0F",
+    "description": "Volex logistics – book, track and pay for shipments.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

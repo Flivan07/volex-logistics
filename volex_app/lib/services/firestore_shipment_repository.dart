@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../models/app_user.dart';
+import '../models/payment.dart';
 import '../models/place.dart';
 import '../models/shipment.dart';
 import '../models/vehicle_type.dart';
@@ -77,7 +78,11 @@ class FirestoreShipmentRepository implements ShipmentRepository {
   }
 
   @override
-  Future<void> acceptJob(String id, AppUser driver) async {
+  Future<void> acceptJob(
+    String id,
+    AppUser driver, {
+    String? vehiclePlate,
+  }) async {
     final ref = _col.doc(id);
     try {
       await FirebaseFirestore.instance.runTransaction((tx) async {
@@ -89,6 +94,7 @@ class FirestoreShipmentRepository implements ShipmentRepository {
         tx.update(ref, {
           'driver_id': driver.id,
           'driver_name': driver.fullName,
+          'vehicle_plate': vehiclePlate,
           'status': ShipmentStatus.assigned.value,
           'updated_at': Timestamp.now(),
           'status_history': FieldValue.arrayUnion([
@@ -107,6 +113,59 @@ class FirestoreShipmentRepository implements ShipmentRepository {
 
   @override
   Future<void> cancel(String id) => _setStatus(id, ShipmentStatus.cancelled);
+
+  @override
+  Future<Shipment> pay(String id, PaymentMethod method) async {
+    final ref = _col.doc(id);
+    try {
+      final snap = await ref.get();
+      final data = snap.data();
+      if (data == null) throw const ShipmentException('Shipment not found.');
+      final current = _fromDoc(snap.id, data);
+      if (!current.canPay) {
+        throw const ShipmentException('This shipment cannot be paid.');
+      }
+      final now = DateTime.now();
+      final txn = generateTransactionId();
+      final total = current.fare.total;
+      await ref.update({
+        'payment_status': PaymentStatus.paid.value,
+        'payment_method': method.value,
+        'paid_at': Timestamp.fromDate(now),
+        'amount_paid': total,
+        'transaction_id': txn,
+        'updated_at': Timestamp.fromDate(now),
+      });
+      return current.copyWith(
+        paymentStatus: PaymentStatus.paid,
+        paymentMethod: method,
+        paidAt: now,
+        amountPaid: total,
+        transactionId: txn,
+      );
+    } on FirebaseException catch (e) {
+      throw ShipmentException(e.message ?? 'Payment could not be recorded.');
+    }
+  }
+
+  @override
+  Future<void> submitReview(
+    String id, {
+    required int rating,
+    required String comment,
+    required List<String> tags,
+  }) async {
+    try {
+      await _col.doc(id).update({
+        'rating': rating,
+        'review_comment': comment,
+        'review_tags': tags,
+        'reviewed_at': Timestamp.now(),
+      });
+    } on FirebaseException catch (e) {
+      throw ShipmentException(e.message ?? 'Could not save your review.');
+    }
+  }
 
   Future<void> _setStatus(String id, ShipmentStatus status) async {
     try {
@@ -154,7 +213,17 @@ class FirestoreShipmentRepository implements ShipmentRepository {
           for (final e in s.history)
             {'status': e.status.value, 'at': Timestamp.fromDate(e.at)},
         ],
+        'vehicle_plate': s.vehiclePlate,
+        'payment_status': s.paymentStatus.value,
+        'payment_method': s.paymentMethod?.value,
+        'amount_paid': s.amountPaid,
+        'transaction_id': s.transactionId,
+        'rating': s.rating,
+        'review_comment': s.reviewComment,
+        'review_tags': s.reviewTags,
       };
+
+  DateTime? _dateOrNull(dynamic v) => v is Timestamp ? v.toDate() : null;
 
   DateTime _date(dynamic v) => v is Timestamp ? v.toDate() : DateTime.now();
 
@@ -191,6 +260,19 @@ class FirestoreShipmentRepository implements ShipmentRepository {
       estimatedFare: _num(m['estimated_fare']),
       status: ShipmentStatus.fromValue(m['status'] as String?),
       createdAt: _date(m['created_at']),
+      vehiclePlate: m['vehicle_plate'] as String?,
+      paymentStatus: PaymentStatus.fromValue(m['payment_status'] as String?),
+      paymentMethod: PaymentMethod.fromValue(m['payment_method'] as String?),
+      paidAt: _dateOrNull(m['paid_at']),
+      amountPaid: (m['amount_paid'] as num?)?.toDouble(),
+      transactionId: m['transaction_id'] as String?,
+      rating: (m['rating'] as num?)?.toInt(),
+      reviewComment: (m['review_comment'] as String?) ?? '',
+      reviewTags: [
+        for (final t in (m['review_tags'] as List?) ?? const [])
+          if (t is String) t,
+      ],
+      reviewedAt: _dateOrNull(m['reviewed_at']),
       history: [
         for (final e in rawHistory)
           if (e is Map)

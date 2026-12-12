@@ -4,7 +4,7 @@ import 'auth_service.dart';
 /// Offline demo service used automatically when Firebase is not configured.
 /// Accounts live in memory only and reset when the app restarts.
 class MockAuthService implements AuthService {
-  MockAuthService() {
+  MockAuthService({this.onDriverSignup}) {
     _seed('Volex Admin', 'admin@volex.com', '+96890000001', 'Admin@123',
         UserRole.admin);
     _seed('Anika Rahman', 'customer@volex.com', '+96890000002',
@@ -12,6 +12,9 @@ class MockAuthService implements AuthService {
     _seed('Rahim Uddin', 'driver@volex.com', '+96890000003', 'Driver@123',
         UserRole.driver);
   }
+
+  /// Lets the demo fleet list new drivers so the admin can approve them.
+  final void Function(AppUser driver)? onDriverSignup;
 
   final Map<String, _Account> _accounts = {};
   int _nextId = 1;
@@ -68,7 +71,9 @@ class MockAuthService implements AuthService {
       throw const AuthFailure('An account with this email already exists.');
     }
     _seed(fullName.trim(), email.trim(), phone.trim(), password, role);
-    return _accounts[key]!.user;
+    final user = _accounts[key]!.user;
+    if (role == UserRole.driver) onDriverSignup?.call(user);
+    return user;
   }
 
   @override

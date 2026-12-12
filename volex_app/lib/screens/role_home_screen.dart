@@ -2,15 +2,22 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../core/theme.dart';
+import '../core/format.dart';
 import '../models/app_user.dart';
+import '../models/shipment.dart';
 import '../providers/auth_provider.dart';
+import '../services/shipment_repository.dart';
 import '../widgets/volex_logo.dart';
+import 'admin_drivers_screen.dart';
+import 'admin_reviews_screen.dart';
+import 'admin_vehicles_screen.dart';
 import 'book_shipment_screen.dart';
 import 'driver_jobs_screen.dart';
+import 'driver_profile_screen.dart';
+import 'payments_screen.dart';
 import 'shipment_list_screen.dart';
 
-/// Landing screen after login. Shows a different workspace per role; the
-/// tiles are placeholders for the features built in the next steps.
+/// Landing screen after login. Shows a different workspace per role.
 class RoleHomeScreen extends StatelessWidget {
   const RoleHomeScreen({super.key});
 
@@ -22,13 +29,9 @@ class RoleHomeScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: VolexColors.soft,
       appBar: AppBar(
-        title: const Row(
-          children: [
-            VolexLogo(size: 28, showWordmark: false),
-            SizedBox(width: 10),
-            Text('Volex'),
-          ],
-        ),
+        toolbarHeight: 64,
+        // The VOLEX wordmark on every role's dashboard.
+        title: const VolexWordmark(height: 30),
         actions: [
           IconButton(
             tooltip: 'Log out',
@@ -44,7 +47,7 @@ class RoleHomeScreen extends StatelessWidget {
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
               gradient: const LinearGradient(
-                colors: [VolexColors.navy, VolexColors.navyDark],
+                colors: [VolexColors.brand, Color(0xFF2A0D10)],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),
@@ -57,7 +60,7 @@ class RoleHomeScreen extends StatelessWidget {
                   padding:
                       const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                   decoration: BoxDecoration(
-                    color: VolexColors.orange,
+                    color: VolexColors.accent,
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Text(
@@ -90,6 +93,10 @@ class RoleHomeScreen extends StatelessWidget {
               ],
             ),
           ),
+          if (user.role != UserRole.driver) ...[
+            const SizedBox(height: 12),
+            _StatsRow(user: user),
+          ],
           const SizedBox(height: 20),
           const Text(
             'Your workspace',
@@ -133,8 +140,9 @@ class RoleHomeScreen extends StatelessWidget {
                     title: 'Shipment history',
                     customerId: user.id,
                   ))),
-          const _Tile(Icons.payments_outlined, 'Payments',
-              'Pay and download receipts'),
+          _Tile(Icons.payments_outlined, 'Payments',
+              'Pay and download receipts',
+              () => open(PaymentsScreen(customerId: user.id))),
         ],
       UserRole.driver => [
           _Tile(Icons.assignment_outlined, 'Job board',
@@ -142,8 +150,9 @@ class RoleHomeScreen extends StatelessWidget {
           _Tile(Icons.flag_outlined, 'Update job status',
               'Picked up, in transit, delivered',
               () => open(const DriverJobsScreen(initialTab: 1))),
-          const _Tile(Icons.badge_outlined, 'Profile & vehicle',
-              'License and assigned vehicle'),
+          _Tile(Icons.badge_outlined, 'Profile & vehicle',
+              'Go online, assigned vehicle, ratings',
+              () => open(const DriverProfileScreen())),
         ],
       UserRole.admin => [
           _Tile(Icons.inventory_2_outlined, 'All shipments',
@@ -152,12 +161,111 @@ class RoleHomeScreen extends StatelessWidget {
                     title: 'All shipments',
                     showCustomer: true,
                   ))),
-          const _Tile(Icons.local_shipping_outlined, 'Vehicles',
-              'Register and manage the fleet'),
-          const _Tile(Icons.groups_outlined, 'Drivers',
-              'Approve drivers, map vehicles'),
+          _Tile(Icons.local_shipping_outlined, 'Vehicles',
+              'Register and manage the fleet',
+              () => open(const AdminVehiclesScreen())),
+          _Tile(Icons.groups_outlined, 'Drivers',
+              'Approve drivers, map vehicles',
+              () => open(const AdminDriversScreen())),
+          _Tile(Icons.reviews_outlined, 'Reviews & feedback',
+              'Ratings and comments from customers',
+              () => open(const AdminReviewsScreen())),
         ],
     };
+  }
+}
+
+/// Quick numbers: the customer's own shipments, or the whole business for
+/// the admin dashboard.
+class _StatsRow extends StatefulWidget {
+  const _StatsRow({required this.user});
+  final AppUser user;
+
+  @override
+  State<_StatsRow> createState() => _StatsRowState();
+}
+
+class _StatsRowState extends State<_StatsRow> {
+  late final Stream<List<Shipment>> _stream;
+
+  @override
+  void initState() {
+    super.initState();
+    final repo = context.read<ShipmentRepository>();
+    _stream = widget.user.role == UserRole.admin
+        ? repo.watch()
+        : repo.watch(customerId: widget.user.id);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return StreamBuilder<List<Shipment>>(
+      stream: _stream,
+      builder: (context, snap) {
+        final list = snap.data ?? const <Shipment>[];
+        final active = list.where((s) => s.status.isActive).length;
+        final pending =
+            list.where((s) => s.status == ShipmentStatus.pending).length;
+        final delivered =
+            list.where((s) => s.status == ShipmentStatus.delivered).length;
+        final revenue =
+            list.fold<double>(0, (sum, s) => sum + (s.amountPaid ?? 0));
+        final isAdmin = widget.user.role == UserRole.admin;
+
+        final cells = isAdmin
+            ? [
+                ('${list.length}', 'Shipments'),
+                ('$active', 'Active'),
+                ('$pending', 'Unassigned'),
+                (formatOmr(revenue).replaceFirst('OMR ', ''), 'Revenue OMR'),
+              ]
+            : [
+                ('$active', 'Active'),
+                ('$pending', 'Pending'),
+                ('$delivered', 'Delivered'),
+              ];
+
+        return Row(
+          children: [
+            for (var i = 0; i < cells.length; i++) ...[
+              if (i > 0) const SizedBox(width: 8),
+              Expanded(
+                child: Container(
+                  padding:
+                      const EdgeInsets.symmetric(vertical: 12, horizontal: 6),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Column(
+                    children: [
+                      Text(
+                        cells[i].$1,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 17,
+                          fontWeight: FontWeight.w800,
+                          color: VolexColors.ink,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        cells[i].$2,
+                        style: const TextStyle(
+                          fontSize: 10.5,
+                          color: VolexColors.mute,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ],
+        );
+      },
+    );
   }
 }
 
@@ -190,10 +298,10 @@ class _FeatureTile extends StatelessWidget {
             width: 44,
             height: 44,
             decoration: BoxDecoration(
-              color: VolexColors.orangeSoft,
+              color: VolexColors.accentSoft,
               borderRadius: BorderRadius.circular(12),
             ),
-            child: Icon(tile.icon, color: VolexColors.orange),
+            child: Icon(tile.icon, color: VolexColors.accent),
           ),
           const SizedBox(width: 14),
           Expanded(

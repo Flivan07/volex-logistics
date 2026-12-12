@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// Matches `vehicle_types` in the ERD (base_fare, per_km_rate, max_weight_kg).
+/// Matches vehicle types in the ERD (base_fare, per_km_rate, max_weight_kg).
 /// Rates are in OMR.
 enum VehicleType {
   bike('Bike', Icons.two_wheeler_rounded, 0.5, 0.15, 20, 30),

@@ -96,14 +96,14 @@ class _PlacePickerSheetState extends State<_PlacePickerSheet> {
                     )
                   : ListView.separated(
                       itemCount: places.length,
-                      separatorBuilder: (_, __) => const Divider(height: 1),
+                      separatorBuilder: (context, index) => const Divider(height: 1),
                       itemBuilder: (context, i) {
                         final p = places[i];
                         return ListTile(
                           leading: const CircleAvatar(
-                            backgroundColor: VolexColors.orangeSoft,
+                            backgroundColor: VolexColors.accentSoft,
                             child: Icon(Icons.place_outlined,
-                                color: VolexColors.orange),
+                                color: VolexColors.accent),
                           ),
                           title: Text(p.name),
                           subtitle: Text(p.area),

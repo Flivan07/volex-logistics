@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../core/theme.dart';
 
@@ -16,6 +17,8 @@ class AppTextField extends StatefulWidget {
     this.textInputAction = TextInputAction.next,
     this.onSubmitted,
     this.autofillHints,
+    this.inputFormatters,
+    this.maxLines = 1,
   });
 
   final String label;
@@ -27,6 +30,8 @@ class AppTextField extends StatefulWidget {
   final TextInputAction textInputAction;
   final VoidCallback? onSubmitted;
   final Iterable<String>? autofillHints;
+  final List<TextInputFormatter>? inputFormatters;
+  final int maxLines;
 
   @override
   State<AppTextField> createState() => _AppTextFieldState();
@@ -55,6 +60,8 @@ class _AppTextFieldState extends State<AppTextField> {
           keyboardType: widget.keyboardType,
           textInputAction: widget.textInputAction,
           autofillHints: widget.autofillHints,
+          inputFormatters: widget.inputFormatters,
+          maxLines: widget.isPassword ? 1 : widget.maxLines,
           validator: widget.validator,
           onFieldSubmitted: (_) => widget.onSubmitted?.call(),
           decoration: InputDecoration(

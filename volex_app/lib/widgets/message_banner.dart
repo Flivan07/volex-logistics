@@ -24,8 +24,8 @@ class MessageBanner extends StatelessWidget {
           Icons.check_circle_outline_rounded
         ),
       BannerKind.info => (
-          VolexColors.orangeSoft,
-          VolexColors.orange,
+          VolexColors.accentSoft,
+          VolexColors.accent,
           Icons.info_outline_rounded
         ),
     };

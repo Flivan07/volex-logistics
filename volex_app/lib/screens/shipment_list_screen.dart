@@ -81,11 +81,11 @@ class _ShipmentListScreenState extends State<ShipmentListScreen> {
                         label: Text(f.label),
                         selected: _filter == f,
                         showCheckmark: false,
-                        selectedColor: VolexColors.navy,
+                        selectedColor: VolexColors.brand,
                         backgroundColor: Colors.white,
                         side: BorderSide(
                           color: _filter == f
-                              ? VolexColors.navy
+                              ? VolexColors.brand
                               : VolexColors.line,
                         ),
                         labelStyle: TextStyle(
@@ -141,7 +141,7 @@ class _ShipmentListScreenState extends State<ShipmentListScreen> {
                 return ListView.separated(
                   padding: const EdgeInsets.all(16),
                   itemCount: items.length,
-                  separatorBuilder: (_, __) => const SizedBox(height: 10),
+                  separatorBuilder: (context, index) => const SizedBox(height: 10),
                   itemBuilder: (context, i) => ShipmentCard(
                     shipment: items[i],
                     showCustomer: widget.showCustomer,

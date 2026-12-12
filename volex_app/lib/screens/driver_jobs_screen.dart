@@ -4,6 +4,8 @@ import 'package:provider/provider.dart';
 import '../core/theme.dart';
 import '../models/shipment.dart';
 import '../providers/auth_provider.dart';
+import '../models/fleet.dart';
+import '../services/fleet_repository.dart';
 import '../services/shipment_repository.dart';
 import '../widgets/shipment_card.dart';
 import 'shipment_detail_screen.dart';
@@ -21,6 +23,7 @@ class DriverJobsScreen extends StatefulWidget {
 class _DriverJobsScreenState extends State<DriverJobsScreen> {
   late final Stream<List<Shipment>> _open;
   late final Stream<List<Shipment>> _mine;
+  late final Stream<DriverProfile?> _profile;
 
   @override
   void initState() {
@@ -29,6 +32,7 @@ class _DriverJobsScreenState extends State<DriverJobsScreen> {
     final user = context.read<AuthProvider>().user!;
     _open = repo.watch(status: ShipmentStatus.pending);
     _mine = repo.watch(driverId: user.id);
+    _profile = context.read<FleetRepository>().watchDriver(user.id);
   }
 
   @override
@@ -42,9 +46,9 @@ class _DriverJobsScreenState extends State<DriverJobsScreen> {
           title: const Text('Job board'),
           backgroundColor: Colors.white,
           bottom: const TabBar(
-            labelColor: VolexColors.navy,
+            labelColor: VolexColors.brand,
             unselectedLabelColor: VolexColors.mute,
-            indicatorColor: VolexColors.orange,
+            indicatorColor: VolexColors.accent,
             labelStyle: TextStyle(fontWeight: FontWeight.w700),
             tabs: [
               Tab(text: 'Open jobs'),
@@ -52,7 +56,14 @@ class _DriverJobsScreenState extends State<DriverJobsScreen> {
             ],
           ),
         ),
-        body: TabBarView(
+        body: Column(
+          children: [
+            StreamBuilder<DriverProfile?>(
+              stream: _profile,
+              builder: (context, snap) => _DriverStrip(profile: snap.data),
+            ),
+            Expanded(
+              child: TabBarView(
           children: [
             _JobList(
               stream: _open,
@@ -63,7 +74,58 @@ class _DriverJobsScreenState extends State<DriverJobsScreen> {
               emptyText: "You haven't accepted any jobs yet.",
             ),
           ],
+              ),
+            ),
+          ],
         ),
+      ),
+    );
+  }
+}
+
+/// One-line status: approval, online state and the mapped vehicle.
+class _DriverStrip extends StatelessWidget {
+  const _DriverStrip({required this.profile});
+  final DriverProfile? profile;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = profile;
+    if (p == null) return const SizedBox.shrink();
+    final String text;
+    final Color color;
+    if (!p.isApproved) {
+      text = p.status == DriverStatus.pending
+          ? 'Waiting for admin approval – you can browse jobs but not accept yet.'
+          : 'Account suspended – contact the Volex admin.';
+      color = VolexColors.accent;
+    } else if (!p.hasVehicle) {
+      text = 'No vehicle mapped to you yet – ask the admin.';
+      color = VolexColors.accent;
+    } else {
+      text = '${p.isAvailable ? 'Online' : 'Offline'} · '
+          '${p.vehicleType?.label ?? 'Vehicle'} ${p.vehiclePlate}';
+      color = p.isAvailable ? VolexColors.success : VolexColors.mute;
+    }
+    return Container(
+      width: double.infinity,
+      color: Colors.white,
+      padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
+      child: Row(
+        children: [
+          Icon(Icons.circle, size: 10, color: color),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              text,
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: color == VolexColors.mute ? VolexColors.mute : VolexColors.ink,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -110,7 +172,7 @@ class _JobListState extends State<_JobList>
         return ListView.separated(
           padding: const EdgeInsets.all(16),
           itemCount: items.length,
-          separatorBuilder: (_, __) => const SizedBox(height: 10),
+          separatorBuilder: (context, index) => const SizedBox(height: 10),
           itemBuilder: (context, i) => ShipmentCard(
             shipment: items[i],
             onTap: () => Navigator.of(context).push(

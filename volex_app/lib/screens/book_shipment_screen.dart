@@ -13,6 +13,7 @@ import '../widgets/app_button.dart';
 import '../widgets/app_text_field.dart';
 import '../widgets/message_banner.dart';
 import '../widgets/place_picker.dart';
+import '../widgets/route_map.dart';
 import 'shipment_detail_screen.dart';
 
 const _cargoTypes = [
@@ -173,7 +174,7 @@ class _BookShipmentScreenState extends State<BookShipmentScreen> {
                 hint: 'Choose pickup location',
                 place: _pickup,
                 marker: const Icon(Icons.circle,
-                    size: 12, color: VolexColors.navy),
+                    size: 12, color: VolexColors.brand),
                 onTap: () => _pick(pickup: true),
               ),
               const SizedBox(height: 12),
@@ -182,7 +183,7 @@ class _BookShipmentScreenState extends State<BookShipmentScreen> {
                 hint: 'Choose drop-off location',
                 place: _dropoff,
                 marker: const Icon(Icons.square_rounded,
-                    size: 12, color: VolexColors.orange),
+                    size: 12, color: VolexColors.accent),
                 onTap: () => _pick(pickup: false),
               ),
               if (km != null) ...[
@@ -201,6 +202,11 @@ class _BookShipmentScreenState extends State<BookShipmentScreen> {
                     ),
                   ],
                 ),
+                const SizedBox(height: 10),
+                SizedBox(
+                  height: 150,
+                  child: RouteMapView(pickup: _pickup!, dropoff: _dropoff!),
+                ),
               ],
               const SizedBox(height: 22),
               const _SectionTitle('Cargo'),
@@ -213,11 +219,11 @@ class _BookShipmentScreenState extends State<BookShipmentScreen> {
                       label: Text(c),
                       selected: _cargo == c,
                       showCheckmark: false,
-                      selectedColor: VolexColors.navy,
+                      selectedColor: VolexColors.brand,
                       backgroundColor: Colors.white,
                       side: BorderSide(
                         color: _cargo == c
-                            ? VolexColors.navy
+                            ? VolexColors.brand
                             : VolexColors.line,
                       ),
                       labelStyle: TextStyle(
@@ -291,7 +297,7 @@ class _BookShipmentScreenState extends State<BookShipmentScreen> {
                     style: const TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.w800,
-                      color: VolexColors.navy,
+                      color: VolexColors.brand,
                     ),
                   ),
                 ],
@@ -445,10 +451,10 @@ class _VehicleCard extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            color: selected ? VolexColors.orangeSoft : Colors.white,
+            color: selected ? VolexColors.accentSoft : Colors.white,
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
-              color: selected ? VolexColors.orange : VolexColors.line,
+              color: selected ? VolexColors.accent : VolexColors.line,
               width: selected ? 2 : 1,
             ),
           ),
@@ -458,12 +464,12 @@ class _VehicleCard extends StatelessWidget {
                 width: 46,
                 height: 46,
                 decoration: BoxDecoration(
-                  color: selected ? VolexColors.orange : VolexColors.soft,
+                  color: selected ? VolexColors.accent : VolexColors.soft,
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Icon(
                   type.icon,
-                  color: selected ? Colors.white : VolexColors.navy,
+                  color: selected ? Colors.white : VolexColors.brand,
                 ),
               ),
               const SizedBox(width: 12),
@@ -495,7 +501,7 @@ class _VehicleCard extends StatelessWidget {
                 style: const TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w800,
-                  color: VolexColors.navy,
+                  color: VolexColors.brand,
                 ),
               ),
             ],

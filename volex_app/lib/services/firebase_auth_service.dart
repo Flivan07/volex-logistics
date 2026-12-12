@@ -85,6 +85,9 @@ class FirebaseAuthService implements AuthService {
         // Drivers must be approved by an admin before going online.
         batch.set(_db.collection('driver_profiles').doc(user.uid), {
           'user_id': user.uid,
+          'full_name': fullName.trim(),
+          'email': email.trim(),
+          'phone': phone.trim(),
           'status': 'pending',
           'is_available': false,
           'average_rating': 0,

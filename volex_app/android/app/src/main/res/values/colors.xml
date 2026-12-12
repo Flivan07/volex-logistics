@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="volex_black">#0B0C0F</color>
+    <color name="volex_red">#E11D2A</color>
+    <!-- First frame of the intro video, so launch -> intro has no flash -->
+    <color name="volex_sky">#A9CBEA</color>
+</resources>

@@ -11,11 +11,11 @@ class StatusBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (Color bg, Color fg) = switch (status) {
-      ShipmentStatus.pending => (VolexColors.orangeSoft, VolexColors.orange),
+      ShipmentStatus.pending => (VolexColors.accentSoft, VolexColors.accent),
       ShipmentStatus.assigned ||
       ShipmentStatus.pickedUp ||
       ShipmentStatus.inTransit =>
-        (const Color(0xFFE6EDF7), VolexColors.navy),
+        (VolexColors.brandSoft, VolexColors.brand),
       ShipmentStatus.delivered => (
           VolexColors.successSoft,
           VolexColors.success

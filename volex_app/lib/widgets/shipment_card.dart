@@ -53,7 +53,7 @@ class ShipmentCard extends StatelessWidget {
               const SizedBox(height: 10),
               Row(
                 children: [
-                  const Icon(Icons.circle, size: 10, color: VolexColors.navy),
+                  const Icon(Icons.circle, size: 10, color: VolexColors.brand),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
@@ -68,7 +68,7 @@ class ShipmentCard extends StatelessWidget {
               Row(
                 children: [
                   const Icon(Icons.square_rounded,
-                      size: 10, color: VolexColors.orange),
+                      size: 10, color: VolexColors.accent),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
@@ -98,7 +98,7 @@ class ShipmentCard extends StatelessWidget {
                     style: const TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w800,
-                      color: VolexColors.navy,
+                      color: VolexColors.brand,
                     ),
                   ),
                 ],

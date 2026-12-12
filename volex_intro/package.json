@@ -1,0 +1,21 @@
+{
+  "name": "volex-intro",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Volex app intro animation (truck drives through, then the login page appears)",
+  "scripts": {
+    "studio": "remotion studio",
+    "render": "remotion render VolexIntro out/volex_intro.mp4 --codec=h264 --crf=20 --scale=0.6667 --pixel-format=yuv420p",
+    "copy-to-app": "cp out/volex_intro.mp4 ../volex_app/assets/video/volex_intro.mp4"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.290",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "remotion": "4.0.290"
+  },
+  "devDependencies": {
+    "@types/react": "18.3.12",
+    "typescript": "5.6.3"
+  }
+}
